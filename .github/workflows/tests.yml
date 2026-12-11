@@ -61,8 +61,8 @@ jobs:
         token: ${{ secrets.CODECOV_TOKEN }}
 
   # wfdb and pyxdf are extras that only their importers need. Install only the
-  # core and the `zarr` extra, prove neither package (nor wfdb's aiohttp and
-  # boto3) is present, and run the tests that export to Zarr without them.
+  # core and the `zarr` extra, prove neither package (nor wfdb's aiohttp,
+  # physionet and boto3) is present, and run the tests that export to Zarr without them.
   core-plus-zarr:
     runs-on: ubuntu-latest
     permissions:
@@ -89,7 +89,7 @@ jobs:
       run: |
         .venv/bin/python - <<'PY'
         import importlib.util, sys
-        present = [m for m in ("wfdb", "pyxdf", "aiohttp", "boto3") if importlib.util.find_spec(m)]
+        present = [m for m in ("wfdb", "pyxdf", "aiohttp", "boto3", "physionet") if importlib.util.find_spec(m)]
         if present:
             print(f"::error::installed without their extra: {present}")
             sys.exit(1)
