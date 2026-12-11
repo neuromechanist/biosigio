@@ -60,6 +60,51 @@ jobs:
         fail_ci_if_error: true
         token: ${{ secrets.CODECOV_TOKEN }}
 
+  # wfdb and pyxdf are extras that only their importers need. Install only the
+  # core and the `zarr` extra, prove neither package (nor wfdb's aiohttp and
+  # boto3) is present, and run the tests that export to Zarr without them.
+  core-plus-zarr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        cache-dependency-glob: "pyproject.toml"
+
+    - name: Set up Python 3.12
+      run: uv python install 3.12
+
+    - name: Install the core and the zarr extra only
+      run: |
+        uv venv --python 3.12
+        uv pip install ".[zarr]" pytest
+
+    - name: Check that no importer-only package is installed
+      run: |
+        .venv/bin/python - <<'PY'
+        import importlib.util, sys
+        present = [m for m in ("wfdb", "pyxdf", "aiohttp", "boto3") if importlib.util.find_spec(m)]
+        if present:
+            print(f"::error::installed without their extra: {present}")
+            sys.exit(1)
+        if importlib.util.find_spec("zarr") is None:
+            print("::error::the zarr extra did not install zarr")
+            sys.exit(1)
+        print("no importer-only packages; zarr present")
+        PY
+
+    - name: Run the optional-dependency tests against the installed package
+      working-directory: ${{ runner.temp }}
+      run: |
+        "$GITHUB_WORKSPACE/.venv/bin/python" -m pytest -p no:cacheprovider -o addopts="" -rs \
+          "$GITHUB_WORKSPACE/biosigio/tests/test_optional_importer_deps.py"
+
   # The main matrix resolves the newest MNE, which (>= 1.13) recovers a stale
   # BrainVision MarkerFile on its own and so hides whether our patch works.
   # Pin MNE to the declared floor (dev extra: mne>=1.12) and to 1.12.1, the
