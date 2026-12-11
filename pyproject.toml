@@ -56,14 +56,24 @@ dependencies = [
     "scipy>=1.7.0",
     "matplotlib>=3.4.0",
     "pyedflib>=0.1.30",
-    "wfdb>=4.0.0",
-    "pyxdf>=1.16.0",
 ]
 
 [project.scripts]
 biosigio = "biosigio.cli:main"
 
 [project.optional-dependencies]
+# WFDB (.hea/.dat/.atr) import via wfdb. Kept out of the core deps because wfdb
+# pulls in aiohttp and, through its PhysioNet client, boto3 and botocore, which
+# a project that only exports (to Zarr, say) should not have to install.
+# `uv sync --extra wfdb`.
+wfdb = [
+    "wfdb>=4.0.0",
+]
+# XDF (.xdf/.xdfz, Lab Streaming Layer) import via pyxdf. `uv sync --extra xdf`.
+# summarize_xdf parses the file itself and needs no extra.
+xdf = [
+    "pyxdf>=1.16.0",
+]
 # MEG (.fif / CTF .ds / KIT .con/.sqd/.kdf / 4D-BTi) and BrainVision (.vhdr)
 # import are backed by MNE, kept out of the core deps (MNE is heavy).
 # `uv sync --extra meg`. mne>=1.6 covers every format in this extra except
@@ -113,6 +123,8 @@ dev = [
     "pytest-cov>=4.0.0",
     "ruff>=0.14",
     "ty",
+    "wfdb>=4.0.0",
+    "pyxdf>=1.16.0",
     "mne>=1.12",
     "pymef>=1.4.8",
     "pyarrow>=14",
@@ -129,7 +141,7 @@ docs = [
     "mike>=2.1.0",
 ]
 all = [
-    "biosigio[dev,docs,meg,mef3,arrow,neo,zarr,hdf5]",
+    "biosigio[dev,docs,wfdb,xdf,meg,mef3,arrow,neo,zarr,hdf5]",
 ]
 
 [project.urls]

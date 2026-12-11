@@ -17,6 +17,24 @@ from ..core.modality import infer_modality_from_channel_type, validate_channel_t
 from ._labels import DEDUPLICATED_LABELS_KEY, suffix_repeated_labels
 from .base import BaseImporter
 
+
+def require_pyxdf():
+    """Import pyxdf lazily, raising a clear install hint when it is absent.
+
+    pyxdf is the `xdf` extra, not a core dependency; ``summarize_xdf`` parses
+    the file itself and needs no extra.
+    """
+    try:
+        import pyxdf
+    except ImportError as e:
+        raise ImportError(
+            "XDF import requires pyxdf, an optional dependency. Install it with: "
+            "uv sync --extra xdf  (or, for an existing install, "
+            "uv pip install 'biosigio[xdf]')."
+        ) from e
+    return pyxdf
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -503,15 +521,10 @@ class XDFImporter(BaseImporter):
 
         Raises:
             ValueError: If no matching streams found or file cannot be read
-            ImportError: If pyxdf is not installed
+            ImportError: If pyxdf (the `xdf` extra) is not installed
             MemoryError: If estimated memory exceeds max_memory_gb
         """
-        try:
-            import pyxdf
-        except ImportError as e:
-            raise ImportError(
-                "pyxdf is required for XDF file support. Install it with: pip install pyxdf"
-            ) from e
+        pyxdf = require_pyxdf()
 
         filepath = str(filepath)
 

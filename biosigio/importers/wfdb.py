@@ -1,7 +1,5 @@
 import os
 
-import wfdb
-
 from ..core.emg import Recording
 from ..exceptions import (
     FileReadError,
@@ -14,6 +12,24 @@ from ..exceptions import (
 # from typing import List, Dict # Keep commented out until needed
 from ._labels import DEDUPLICATED_LABELS_KEY, unique_channel_labels
 from .base import BaseImporter
+
+
+def require_wfdb():
+    """Import wfdb lazily, raising a clear install hint when it is absent.
+
+    wfdb is the `wfdb` extra, not a core dependency: it pulls in aiohttp and,
+    through its PhysioNet client, boto3 and botocore, which a project that only
+    exports (to Zarr, say) should not have to install.
+    """
+    try:
+        import wfdb
+    except ImportError as e:
+        raise ImportError(
+            "WFDB import requires wfdb, an optional dependency. Install it with: "
+            "uv sync --extra wfdb  (or, for an existing install, "
+            "uv pip install 'biosigio[wfdb]')."
+        ) from e
+    return wfdb
 
 
 class WFDBImporter(BaseImporter):
@@ -31,7 +47,11 @@ class WFDBImporter(BaseImporter):
 
         Returns:
             Recording: Recording object containing the loaded data and annotations.
+
+        Raises:
+            ImportError: If wfdb (the `wfdb` extra) is not installed.
         """
+        wfdb = require_wfdb()
         record_name = os.path.splitext(filepath)[0]
 
         # Check if header file exists first
