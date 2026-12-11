@@ -25,9 +25,12 @@ def main():
     # and loads annotations into the emg.events DataFrame if found.
     try:
         emg = Recording.from_file(file_path, importer="wfdb")
+    except ImportError as e:
+        # The message names the `wfdb` extra to install.
+        print(e)
+        return
     except ValueError as e:
         print(f"Error loading file: {e}")
-        print("Ensure the 'wfdb' package is installed ('pip install wfdb')")
         return
     except FileNotFoundError as e:
         print(f"Error: {e}")
