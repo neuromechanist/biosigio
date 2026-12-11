@@ -10,6 +10,17 @@ Entries before 1.2.9 are condensed from the
 [GitHub Releases](https://github.com/neuromechanist/biosigio/releases),
 which keep the full notes; releases older than 1.1.0 are listed there only.
 
+## [Unreleased]
+
+### Changed
+
+- wfdb and pyxdf are extras, not core dependencies: install `biosigio[wfdb]` to read WFDB records and `biosigio[xdf]` to read XDF files.
+  Only their importers import them, and wfdb pulls in aiohttp and, through its PhysioNet client, boto3 and botocore, whose python-dateutil cap held back projects that only export.
+  A project that installs the core and the `zarr` extra now writes a Zarr store with none of them installed.
+  Loading a WFDB or XDF file without its extra raises an `ImportError` that names the extra (`uv sync --extra wfdb`, `uv sync --extra xdf`); `summarize_xdf` needs no extra.
+  The `dev` and `all` extras still include both.
+  A new CI job installs only the core and the `zarr` extra, checks that wfdb, pyxdf, aiohttp and boto3 are absent, and runs the optional-dependency tests against the installed package.
+
 ## [1.2.14] - 2026-11-21
 
 This patch release stops reading a gapped EDF+D or BDF+D file onto a wrong time axis (#180).
@@ -555,6 +566,7 @@ First release since 1.1.3; the internal 1.1.4 and 1.1.5 bumps are folded in.
 - EEGLAB `.set` files with the signal matrix in a sibling `.fdt` file (#94).
 - `bids.apply_events_tsv` to load a BIDS `_events.tsv` into `rec.events`.
 
+[Unreleased]: https://github.com/neuromechanist/biosigio/compare/v1.2.14...HEAD
 [1.2.14]: https://github.com/neuromechanist/biosigio/compare/v1.2.13...v1.2.14
 [1.2.13]: https://github.com/neuromechanist/biosigio/compare/v1.2.12...v1.2.13
 [1.2.12]: https://github.com/neuromechanist/biosigio/compare/v1.2.11...v1.2.12

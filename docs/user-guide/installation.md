@@ -53,6 +53,12 @@ uv pip install "biosigio[dev]"
 # Documentation tools (mkdocs, mkdocs-material, mkdocstrings, mkdocs-jupyter, mike)
 uv pip install "biosigio[docs]"
 
+# WFDB (.hea/.dat/.atr) import via wfdb
+uv pip install "biosigio[wfdb]"
+
+# XDF (.xdf/.xdfz, Lab Streaming Layer) import via pyxdf
+uv pip install "biosigio[xdf]"
+
 # MEG (.fif / CTF .ds / KIT .con,.sqd,.kdf / 4D-BTi) and BrainVision (.vhdr)
 # import via MNE
 uv pip install "biosigio[meg]"
@@ -90,10 +96,14 @@ biosigIO has the following core dependencies:
 | scipy         | Signal processing      | >=1.7.0         |
 | matplotlib    | Visualization          | >=3.4.0         |
 | pyedflib      | EDF/BDF file handling  | >=0.1.30        |
-| wfdb          | WFDB format support    | >=4.0.0         |
-| pyxdf         | XDF/LSL format support | >=1.16.0        |
 
 These dependencies are automatically installed when you install biosigIO.
+They are all that the exporters (EDF/BDF, Parquet/Arrow and Zarr) need besides each format's own extra.
+
+The packages that only one importer needs are extras rather than core dependencies:
+`wfdb` (the `wfdb` extra, for WFDB import) and `pyxdf` (the `xdf` extra, for XDF import).
+wfdb pulls in aiohttp and, through its PhysioNet client, boto3 and botocore, so a project that only exports, to Zarr for example, no longer installs them.
+Loading a WFDB or XDF file without its extra raises an `ImportError` that names the extra to install.
 
 ## Python Version
 

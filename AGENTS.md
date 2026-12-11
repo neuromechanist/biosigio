@@ -6,7 +6,7 @@ Shared instructions for every coding agent (Claude Code, Codex, Copilot, and oth
 
 **Purpose:** a Python package that imports, exports, and manipulates electrophysiology recordings (EMG, EEG, iEEG, MEG) through one interface, with metadata preserved across formats.
 
-**Tech stack:** Python 3.11+, numpy, pandas, scipy, matplotlib, pyedflib, wfdb, pyxdf, plus optional extras for MNE, Neo, Parquet/Arrow, and Zarr. Setuptools build backend, Ruff for lint and format, Ty for types, pytest for tests, MkDocs for documentation.
+**Tech stack:** Python 3.11+, numpy, pandas, scipy, matplotlib, pyedflib, plus optional extras for WFDB (wfdb), XDF (pyxdf), MNE, Neo, Parquet/Arrow, and Zarr. Setuptools build backend, Ruff for lint and format, Ty for types, pytest for tests, MkDocs for documentation.
 
 **Supported formats**
 - **Import:** EEGLAB `.set`, Delsys Trigno, OTB, EDF/BDF(+), WFDB, CSV, XDF, MEG (`.fif`, CTF `.ds`, via MNE), BrainVision (`.vhdr`, via MNE), proprietary formats through python-neo (Intan, Blackrock, Spike2, Plexon, Micromed, Neuralynx), and the biosigIO serialization formats (Parquet, Arrow/Feather, Zarr).
