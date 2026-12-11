@@ -24,7 +24,9 @@ rec = Recording.from_file('path/to/your/record.hea')
 # rec = Recording.from_file('record', importer='wfdb')
 ```
 
-biosigIO uses the `wfdb` library (PyPI package `wfdb`) internally. It ships as a core dependency, so no separate installation is required.
+biosigIO uses the `wfdb` library (PyPI package `wfdb`) internally.
+It is the `wfdb` extra, not a core dependency, so install it with `uv pip install "biosigio[wfdb]"` (or `uv sync --extra wfdb` in a checkout).
+Without it, loading a WFDB record raises an `ImportError` that names the extra.
 
 ## Repeated Signal Names
 

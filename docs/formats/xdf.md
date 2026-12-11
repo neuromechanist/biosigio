@@ -198,5 +198,7 @@ if marker_stream:
 
 ## Requirements
 
-The XDF importer requires the `pyxdf` package. It is included as a core
-dependency when installing biosigIO, so no additional installation is required.
+The XDF importer requires the `pyxdf` package.
+It is the `xdf` extra, not a core dependency, so install it with `uv pip install "biosigio[xdf]"` (or `uv sync --extra xdf` in a checkout).
+Without it, loading an XDF file raises an `ImportError` that names the extra.
+`summarize_xdf` reads the file itself and needs no extra.
