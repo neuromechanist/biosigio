@@ -63,14 +63,12 @@ def test_importer_names_its_extra_when_package_is_absent(module, example, extra)
 
 _EXPORT_ZARR = """
 import biosigio
-from biosigio.exporters.zarr import ZarrExporter
-from biosigio.importers.edf import EDFImporter
-from biosigio.importers.zarr import ZarrImporter
+from biosigio import Recording
 
 source, store = sys.argv[1], sys.argv[2]
-rec = EDFImporter().load(source)
-ZarrExporter.export(rec, store)
-back = ZarrImporter().load(store)
+rec = Recording.from_file(source)
+rec.to_zarr(store)
+back = Recording.from_file(store)
 assert list(back.signals.columns) == list(rec.signals.columns), (
     list(back.signals.columns),
     list(rec.signals.columns),
@@ -96,16 +94,52 @@ def test_zarr_export_needs_no_importer_only_package(tmp_path):
     assert (store / "zarr.json").is_file()
 
 
-def test_package_and_exporters_import_without_importer_only_packages():
-    done = _run_without(
-        IMPORTER_ONLY,
-        "import biosigio, biosigio.exporters.edf, biosigio.exporters.tabular\n"
-        "import biosigio.exporters.zarr, biosigio.exporters.zarr_stream\n"
-        "import biosigio.importers.wfdb, biosigio.importers.xdf\n"
-        "print('ok')\n",
-    )
+# Imports every module of the package except the tests, so a module-level import
+# of wfdb or pyxdf anywhere fails here, not only in a hand-picked list. A module
+# whose import needs some other extra that this environment lacks (mne, neo,
+# pyarrow, h5py in the core-plus-zarr CI job) is reported and passed over; a
+# module whose import needs wfdb or pyxdf is a failure.
+_IMPORT_EVERY_MODULE = """
+import importlib
+import pkgutil
+
+import biosigio
+
+blocked = {"wfdb", "pyxdf"}
+needs_blocked, needs_other, imported = [], [], 0
+for info in pkgutil.walk_packages(biosigio.__path__, "biosigio."):
+    if info.name == "biosigio.tests" or info.name.startswith("biosigio.tests."):
+        continue
+    try:
+        importlib.import_module(info.name)
+    except ImportError as e:
+        root = (e.name or "").split(".")[0]
+        if root in blocked or any(b in str(e) for b in blocked):
+            needs_blocked.append(f"{info.name}: {e}")
+        else:
+            needs_other.append(f"{info.name}: {e}")
+    else:
+        imported += 1
+assert not needs_blocked, needs_blocked
+for name in (
+    "biosigio.exporters.edf",
+    "biosigio.exporters.zarr",
+    "biosigio.exporters.zarr_stream",
+    "biosigio.importers.wfdb",
+    "biosigio.importers.xdf",
+):
+    assert name in sys.modules, name
+for line in needs_other:
+    print("other extra:", line)
+print("ok", imported)
+"""
+
+
+def test_every_module_imports_without_importer_only_packages():
+    done = _run_without(IMPORTER_ONLY, _IMPORT_EVERY_MODULE)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert done.stdout.strip() == "ok"
+    last = done.stdout.strip().splitlines()[-1]
+    assert last.startswith("ok "), done.stdout
 
 
 def test_summarize_xdf_needs_no_pyxdf():
