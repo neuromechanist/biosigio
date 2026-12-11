@@ -19,7 +19,12 @@ which keep the full notes; releases older than 1.1.0 are listed there only.
   A project that installs the core and the `zarr` extra now writes a Zarr store with none of them installed.
   Loading a WFDB or XDF file without its extra raises an `ImportError` that names the extra (`uv sync --extra wfdb`, `uv sync --extra xdf`); `summarize_xdf` needs no extra.
   The `dev` and `all` extras still include both.
-  A new CI job installs only the core and the `zarr` extra, checks that wfdb, pyxdf, aiohttp and boto3 are absent, and runs the optional-dependency tests against the installed package.
+  A new CI job installs only the core and the `zarr` extra, checks that wfdb, pyxdf, aiohttp, physionet and boto3 are absent, and runs the optional-dependency tests against the installed package.
+
+### Upgrading
+
+- If you read WFDB or XDF files, depend on `biosigio[wfdb]` or `biosigio[xdf]` instead of `biosigio`.
+- If your own code imports wfdb, pyxdf or aiohttp, declare them as your own dependencies: a plain biosigIO install no longer brings them.
 
 ## [1.2.14] - 2026-11-21
 
